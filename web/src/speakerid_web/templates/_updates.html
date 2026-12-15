@@ -1,0 +1,27 @@
+{#
+  Out-of-band replacements for the individual cards that moved.
+
+  A card the re-score has now placed leaves quietly — it is swapped for a one
+  line "recognised as X" note that fades out on its own, so the list does not
+  jump under the cursor. Everything else is re-rendered in place.
+#}
+{% for u in updates %}
+{% if u.listed %}
+{% with s = u.speaker, back = u.back, where = u.where, meeting = u.meeting, oob = true %}
+{% include "_card.html" %}
+{% endwith %}
+{% else %}
+<section class="card review-card resolved-away" id="card-{{ u.speaker.recording_id }}-{{ u.speaker.speaker_id }}"
+         hx-swap-oob="true">
+  <p class="saved-line">
+    {% if u.speaker.person_name %}
+    <strong>✓ {{ u.speaker.person_name }}</strong>
+    <small>{{ u.speaker.speaker_id }} · recognised while you were working</small>
+    {% else %}
+    <strong>✓ {{ u.speaker.speaker_id }}</strong>
+    <small>settled while you were working</small>
+    {% endif %}
+  </p>
+</section>
+{% endif %}
+{% endfor %}

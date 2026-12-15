@@ -1,0 +1,72 @@
+<div id="people">
+  {% if error %}<section class="card"><p class="error">{{ error }}</p></section>{% endif %}
+
+  {% if not people %}
+  <section class="card"><p class="empty">Nobody enrolled yet. Process a recording and name a
+    speaker on its review page.</p></section>
+  {% endif %}
+
+  {% for p in people %}
+  <section class="card person">
+    <h2>
+      {{ p.name }}
+      <small>{{ p.sample_count }} sample{{ '' if p.sample_count == 1 else 's' }} ·
+        {{ p.seconds }} s ·
+        {% for e in p.engines %}<span class="badge engine-{{ e }}">{{ e }}</span>{% endfor %}</small>
+    </h2>
+
+    <table class="rows samples">
+      <tbody>
+      {% for s in p.local_samples %}
+        <tr>
+          <td><span class="badge engine-local">embedding</span></td>
+          <td>{{ s.source }}</td>
+          <td>{{ s.cluster_id }}</td>
+          <td class="right">{{ '%.1f' % (s.duration_s or 0) }} s</td>
+          <td>
+            {% if s.has_audio %}
+            <audio controls preload="none" src="/api/people/{{ p.id }}/samples/local/{{ s.index }}.wav"></audio>
+            {% else %}<small>no audio kept</small>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      {% for s in p.gemini_samples %}
+        <tr>
+          <td><span class="badge engine-gemini">clip</span></td>
+          <td>{{ (s.source or s.file).split('/')[-1] }}</td>
+          <td>{{ s.file }}</td>
+          <td class="right">{{ '%.1f' % (s.duration_s or 0) }} s</td>
+          <td>
+            {% if s.has_audio %}
+            <audio controls preload="none" src="/api/people/{{ p.id }}/samples/gemini/{{ s.index }}.wav"></audio>
+            {% else %}<small>missing file</small>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="person-actions">
+      <form hx-post="/ui/people/{{ p.id }}/rename" hx-target="#people" hx-swap="outerHTML">
+        <input name="name" value="{{ p.name }}" required>
+        <button type="submit">Rename</button>
+      </form>
+
+      <form hx-post="/ui/people/{{ p.id }}/merge" hx-target="#people" hx-swap="outerHTML">
+        <select name="target" required>
+          <option value="">merge into…</option>
+          {% for other in people if other.id != p.id %}
+          <option value="{{ other.id }}">{{ other.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="secondary">Merge</button>
+      </form>
+
+      <form hx-post="/ui/people/{{ p.id }}/delete" hx-target="#people" hx-swap="outerHTML"
+            hx-confirm="Delete {{ p.name }} from both databases?">
+        <button type="submit" class="danger">Delete</button>
+      </form>
+    </div>
+  </section>
+  {% endfor %}
+</div>

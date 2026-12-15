@@ -1,0 +1,30 @@
+{% from "_macros.html" import people_picker %}
+<div id="label-list">
+  {% if error %}<section class="card"><p class="error">{{ error }}</p></section>{% endif %}
+
+  <section class="card counts">
+    <strong>{{ count }}</strong> open voice{{ '' if count == 1 else 's' }} across
+    <strong>{{ groups | length }}</strong> meeting{{ '' if groups | length == 1 else 's' }}:
+    {{ unknown_count }} need a name · {{ prediction_count }} proposed names need confirmation
+    <form hx-post="/ui/label/recheck" hx-target="#label-list" hx-swap="outerHTML" class="inline">
+      <button type="submit" class="secondary">Recheck all</button>
+    </form>
+  </section>
+
+  {% if not groups %}
+  <section class="card">
+    <p class="done-all">Every voice has been named, confirmed, skipped or marked as noise.</p>
+  </section>
+  {% endif %}
+
+  {% for g in groups %}
+  <h2 class="section-head">{{ g.when }} · {{ g.meeting.event_title if g.meeting and g.meeting.event_title else g.title }}</h2>
+  {% if g.meeting %}
+  <p class="calendar-line">In the calendar: {{ g.meeting.names }}</p>
+  {% endif %}
+
+  {% for s in g.cards %}
+  {% with meeting = g.meeting, back = 'label', where = g.title %}{% include "_card.html" %}{% endwith %}
+  {% endfor %}
+  {% endfor %}
+</div>

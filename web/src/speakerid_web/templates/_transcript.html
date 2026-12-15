@@ -1,0 +1,65 @@
+{% from "_macros.html" import people_picker %}
+<div id="panel">
+  {% if error %}<section class="card"><p class="error">{{ error }}</p></section>{% endif %}
+  {% if record.status == 'failed' %}
+  <section class="card">
+    <h2><span class="status status-failed">failed</span> {{ record.stage }}</h2>
+    <p class="error">{{ record.error }}</p>
+  </section>
+  {% else %}
+  <section class="card">
+    <h2>Speakers</h2>
+    <ul class="speakers">
+      {% for s in speakers %}
+      <li>
+        <span class="dot" style="background: {{ s.speaker_id | colour }}"></span>
+        <strong>{{ s.display_name }}</strong>
+        <small>{{ s.speaker_id }} · {{ s.decision }}{% if s.score is not none and s.decision != 'unknown' %} · score {{ '%.3f' % s.score }}{% endif %}
+          · {{ '%.0f' % s.speech_seconds }} s over {{ s.turn_count }} turns</small>
+        {% if s.has_clip %}
+        <audio controls preload="none" src="/api/recordings/{{ record.id }}/clip/{{ s.speaker_id }}.wav"></audio>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if unresolved or to_confirm %}
+    <p class="hint"><a class="chip warn" href="/r/{{ record.id }}/review">review this recording:
+      {{ unresolved | length }} to name · {{ to_confirm | length }} to confirm</a></p>
+    {% endif %}
+    <p class="downloads">
+      <a href="/api/recordings/{{ record.id }}/transcript?format=md">Download .md</a>
+      <a href="/api/recordings/{{ record.id }}/transcript?format=json">Download .json</a>
+      <a href="/api/recordings/{{ record.id }}/transcript?format=srt">Download .srt</a>
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Transcript</h2>
+    {% if segments %}
+    <div class="player-bar">
+      <audio id="rec-audio" controls preload="metadata" src="/api/recordings/{{ record.id }}/audio.wav"></audio>
+      <span class="hint">Click any line to play from there.</span>
+    </div>
+    {% else %}<p class="empty">No transcribed turns.</p>{% endif %}
+    {% for seg in segments %}
+    <div class="turn" data-start="{{ seg.start_s }}" data-end="{{ seg.end_s }}">
+      <div class="who" style="border-color: {{ seg.speaker_id | colour }}">
+        <span class="time"><button type="button" class="play-turn" aria-label="Play from {{ seg.start_s | hms }}">▶</button>{{ seg.start_s | hms }}</span>
+        <span class="name" style="color: {{ seg.speaker_id | colour }}">{{ seg.display_name }}</span>
+        <details class="reassign">
+          <summary>wrong person?</summary>
+          <form hx-post="/ui/r/{{ record.id }}/speakers/{{ seg.speaker_id }}/label"
+                hx-target="#panel" hx-swap="outerHTML">
+            <input type="hidden" name="back" value="transcript">
+            {{ people_picker(people, label='Everything ' ~ seg.speaker_id ~ ' says is really — choose from the drop-down, or add a new speaker') }}
+            <button type="submit">Save</button>
+          </form>
+        </details>
+      </div>
+      <p class="text">{{ seg.text }}</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  {% endif %}
+</div>

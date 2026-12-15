@@ -1,0 +1,11 @@
+[project]
+name = "speakerid-asr-whisper"
+version = "0.1.0"
+description = "Norwegian (and other non-Parakeet language) ASR for speakerid, via mlx-whisper."
+requires-python = ">=3.12"
+dependencies = [
+    "mlx-whisper>=0.4.2",
+]
+
+[tool.uv]
+package = false

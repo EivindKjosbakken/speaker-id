@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card upload-card">
+  <h1>Process a recording</h1>
+  <p class="lede">Drop in a recording. It finds every speaker, matches the voices it already knows, and writes a transcript with names.</p>
+  <form method="post" action="/upload" enctype="multipart/form-data" class="upload2" id="upload-form">
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="file" id="file-input" required accept="audio/*,video/*,.m4a,.wav,.mp3,.mov,.mp4">
+      <span class="dz-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      </span>
+      <span class="dz-title" id="dz-title">Drop an audio or video file here</span>
+      <span class="dz-sub" id="dz-sub">or <u>click to browse</u> · WAV, MP3, M4A, MP4, MOV</span>
+    </label>
+
+    <div class="upload-options">
+      <label class="field">
+        <span>Title <em>optional</em></span>
+        <input type="text" name="title" placeholder="e.g. Weekly sync" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span>Language</span>
+        <div class="segmented">
+          <label><input type="radio" name="language" value="en" checked><span>English</span></label>
+          <label><input type="radio" name="language" value="no"><span>Norwegian</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>Engine</span>
+        <div class="segmented">
+          {% for e in engines %}
+          <label class="{{ 'disabled' if not e.configured }}">
+            <input type="radio" name="engine" value="{{ e.engine }}"
+                   {% if e.engine == 'local' %}checked{% endif %}
+                   {% if not e.configured %}disabled{% endif %}>
+            <span>{{ {'local': 'On-device', 'soniox': 'Soniox', 'gemini': 'Gemini'}.get(e.engine, e.engine) }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="primary-lg">Identify speakers</button>
+    </div>
+  </form>
+  {% if queue %}<p class="hint"><strong>{{ queue }} waiting</strong> — one recording is processed at a time.</p>{% endif %}
+</section>
+<script>
+(function () {
+  var dz = document.getElementById('dropzone'), input = document.getElementById('file-input');
+  var title = document.getElementById('dz-title'), sub = document.getElementById('dz-sub');
+  function show() {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    dz.classList.add('has-file');
+    title.textContent = f.name;
+    sub.textContent = (f.size / 1048576).toFixed(1) + ' MB · click to change';
+  }
+  input.addEventListener('change', show);
+  ['dragenter', 'dragover'].forEach(function (t) { dz.addEventListener(t, function (e) { e.preventDefault(); dz.classList.add('drag'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { dz.addEventListener(t, function () { dz.classList.remove('drag'); }); });
+  dz.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); } });
+})();
+</script>
+
+<section class="card">
+  <h2>Recent recordings</h2>
+  <div id="recordings" hx-get="/partials/recordings" hx-trigger="every 3s" hx-swap="innerHTML">
+    {% include "_recordings.html" %}
+  </div>
+</section>
+{% endblock %}

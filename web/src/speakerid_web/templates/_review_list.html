@@ -1,0 +1,73 @@
+{% from "_macros.html" import people_picker %}
+<div id="review">
+  {% if error %}<section class="card"><p class="error">{{ error }}</p></section>{% endif %}
+
+  <section class="card counts">
+    <strong>{{ cards | length }}</strong> to name ·
+    <strong>{{ predicted | length }}</strong> to confirm ·
+    <strong>{{ resolved | length }}</strong> resolved{% if aside %} ·
+    <strong>{{ aside | length }}</strong> skipped / noise{% endif %}
+  </section>
+
+  {% if not cards and not predicted %}
+  <section class="card"><p class="empty">
+    {% if record.status == 'failed' %}
+    This recording failed, so there are no speakers to review.
+    <a href="/r/{{ record.id }}">See what went wrong</a>.
+    {% else %}
+    Nothing left to check — every speaker in this recording is named, confirmed,
+    skipped or marked as noise. <a href="/r/{{ record.id }}">Back to the transcript</a>.
+    {% endif %}
+  </p></section>
+  {% endif %}
+
+  {% if cards %}
+  <h2 class="section-head">Needs a name</h2>
+  {% endif %}
+  {% for s in cards %}
+  {% with back = 'review' %}{% include "_card.html" %}{% endwith %}
+  {% endfor %}
+
+  {% if predicted %}
+  <h2 class="section-head">Predicted — please confirm</h2>
+  {% endif %}
+  {% for s in predicted %}
+  {% with back = 'review' %}{% include "_card.html" %}{% endwith %}
+  {% endfor %}
+
+  {% if resolved %}
+  <details class="card resolved-list">
+    <summary>Resolved — {{ resolved | length }}</summary>
+    <ul class="speakers">
+      {% for s in resolved %}
+      <li>
+        <span class="dot" style="background: {{ s.speaker_id | colour }}"></span>
+        <strong>{{ s.display_name }}</strong>
+        <small>{{ s.speaker_id }} · {{ 'confirmed prediction' if s.resolution == 'confirmed' else 'named by you' }}</small>
+        {% if s.has_clip %}
+        <audio controls preload="none" src="/api/recordings/{{ record.id }}/clip/{{ s.speaker_id }}.wav"></audio>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  {% if aside %}
+  <details class="card resolved-list">
+    <summary>Skipped / noise — {{ aside | length }}</summary>
+    <ul class="speakers">
+      {% for s in aside %}
+      <li>
+        <span class="dot" style="background: {{ s.speaker_id | colour }}"></span>
+        <strong>{{ s.speaker_id }}</strong>
+        <small>{{ s.resolution }}</small>
+        {% if s.has_clip %}
+        <audio controls preload="none" src="/api/recordings/{{ record.id }}/clip/{{ s.speaker_id }}.wav"></audio>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</div>

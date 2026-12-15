@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Review — {{ record.display_title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Who is this?</h1>
+  <p class="meta">
+    <a href="/r/{{ record.id }}">{{ record.display_title }}</a>
+    <span class="badge engine-{{ record.engine }}">{{ record.engine }}</span>
+    <span>listen, then name the voice — the name is enrolled in the local <em>and</em> gemini
+      databases, so every engine recognises them next time</span>
+  </p>
+</section>
+
+{% with oob = false, polling = false, updates = none, refresh = 'review', refresh_id = record.id %}{% include "_work_status.html" %}{% endwith %}
+
+{% include "_review_list.html" %}
+{% endblock %}

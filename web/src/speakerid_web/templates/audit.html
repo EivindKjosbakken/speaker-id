@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Audit predictions — speaker-id{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Check what it predicted</h1>
+  <p class="meta">
+    <span>{{ rows | length }} auto-recognised speaker(s) across every recording, nobody has
+      confirmed yet — least certain first.</span>
+  </p>
+  <p class="hint">✓ Correct keeps the name <em>and</em> adds this voice to that person, so the
+    databases get better at them. ✗ Wrong hands you the drop-down instead, and takes the voice
+    away from whoever it was wrongly filed under.</p>
+</section>
+
+{% with oob = false, polling = false, updates = none, refresh = 'audit', refresh_id = none %}{% include "_work_status.html" %}{% endwith %}
+
+{% include "_audit_list.html" %}
+{% endblock %}

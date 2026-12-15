@@ -1,0 +1,13 @@
+{% from "_macros.html" import people_picker %}
+<div id="audit">
+  {% if error %}<section class="card"><p class="error">{{ error }}</p></section>{% endif %}
+
+  {% if not rows %}
+  <section class="card"><p class="empty">Every prediction in every recording has been
+    confirmed or corrected. Nothing left to check.</p></section>
+  {% endif %}
+
+  {% for s in rows %}
+  {% with back = 'audit', where = s.display_title %}{% include "_card.html" %}{% endwith %}
+  {% endfor %}
+</div>

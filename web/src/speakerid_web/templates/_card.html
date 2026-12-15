@@ -1,0 +1,92 @@
+{#
+  One speaker card, used by /label, /audit and the review page.
+
+  `s`        the speaker row (recording_id, speaker_id, decision, …)
+  `people`   rows from people.everyone(), for the picker
+  `back`     which list the form should answer with: label | audit | review | transcript
+  `meeting`  optional calendar entry, for the attendee chips
+  `where`    optional label for the recording this speaker is in
+
+  Every form here targets *this card* and nothing else, so a click redraws one
+  card instead of the page: the decision is written immediately and the slow part
+  (enrolling the voice, re-scoring the others) happens in the background.
+#}
+{% from "_macros.html" import people_picker %}
+{% set predicted = s.decision == 'auto' and not s.resolution %}
+<section class="card review-card{{ ' predicted' if predicted }}" id="card-{{ s.recording_id }}-{{ s.speaker_id }}"
+         {%- if oob %} hx-swap-oob="true"{% endif %}>
+  <h2>
+    <span class="dot" style="background: {{ s.speaker_id | colour }}"></span>
+    {{ s.person_name if predicted and s.person_name else s.speaker_id }}
+    <small>{% if predicted %}{{ s.speaker_id }} · {% endif %}{{ '%.0f' % s.speech_seconds }} s over {{ s.turn_count }} turns{% if where %} ·
+      <a href="/r/{{ s.recording_id }}">{{ where }}</a>{% endif %}</small>
+  </h2>
+
+  {% if s.has_clip %}
+  <audio controls preload="metadata" src="/api/recordings/{{ s.recording_id }}/clip/{{ s.speaker_id }}.wav"></audio>
+  {% else %}
+  <p class="hint">no clip — too little speech to cut one</p>
+  {% endif %}
+
+  {% if meeting and meeting.chips %}
+  <p class="chips">
+    <span class="chips-label">In the room:</span>
+    {% for c in meeting.chips %}
+    <button type="button" class="attendee-chip{{ ' used' if c.used }}" data-name="{{ c.name }}"
+            title="{{ c.email }}{{ ' — already named in this meeting' if c.used }}">{{ c.name }}</button>
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  {% if predicted %}
+  <p class="suggestion">Recognised as <strong>{{ s.person_name }}</strong>
+    {% if s.score is not none %}at {{ '%.3f' % s.score }}{% endif %}
+    — listen, then say whether that is right.</p>
+
+  <form class="name-form" hx-post="/ui/r/{{ s.recording_id }}/speakers/{{ s.speaker_id }}/label"
+        hx-target="closest .review-card" hx-swap="outerHTML"
+        hx-disabled-elt="find button[type='submit']" hx-indicator="closest .review-card">
+    <input type="hidden" name="back" value="{{ back }}">
+    <div class="buttons">
+      <button type="submit" name="action" value="confirm">✓ Correct</button>
+      <button type="button" class="secondary wrong-toggle{{ ' active' if error }}">✗ Wrong</button>
+      <span class="saving">Saving…</span>
+    </div>
+    {# an answer that came back with a complaint keeps the picker open, otherwise
+       the message is about a control the person can no longer see #}
+    <div class="wrong-picker"{% if not error %} hidden{% endif %}>
+      {{ people_picker(people, label='Who is it really? Choose from the drop-down, or add a new speaker') }}
+      <div class="buttons"><button type="submit" name="action" value="">Save</button></div>
+    </div>
+  </form>
+  {% else %}
+  <form class="name-form" hx-post="/ui/r/{{ s.recording_id }}/speakers/{{ s.speaker_id }}/label"
+        hx-target="closest .review-card" hx-swap="outerHTML"
+        hx-disabled-elt="find button[type='submit']" hx-indicator="closest .review-card">
+    <input type="hidden" name="back" value="{{ back }}">
+    {{ people_picker(people, value=(s.person_name if s.decision == 'suggested' else '')) }}
+    <div class="buttons">
+      <button type="submit" name="action" value="">Save</button>
+      <button type="submit" name="action" value="skip" class="secondary">Skip</button>
+      <button type="submit" name="action" value="noise" class="secondary">Noise</button>
+      <span class="saving">Saving…</span>
+    </div>
+  </form>
+
+  {% if s.person_name and s.decision == 'suggested' %}
+  <p class="suggestion">Maybe <strong>{{ s.person_name }}</strong>
+    (score {{ '%.3f' % s.score }} — above the 0.65 suggest floor, below the 0.70 auto bar)</p>
+  {% elif s.all_scores %}
+  <p class="suggestion">Closest enrolled voice:
+    <strong>{{ s.all_scores[0].name }}</strong> at {{ '%.3f' % s.all_scores[0].combined }}
+    <small>(too low to name automatically)</small></p>
+  {% endif %}
+  {% if s.same_as %}
+  <p class="suggestion same">Probably the same voice as <strong>{{ s.same_as }}</strong>
+    — give both the same name to merge them.</p>
+  {% endif %}
+  {% endif %}
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if s.note %}<p class="hint">{{ s.note }}</p>{% endif %}
+</section>

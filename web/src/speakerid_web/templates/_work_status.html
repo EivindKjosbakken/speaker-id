@@ -1,0 +1,24 @@
+{#
+  The background-work strip.
+
+  It never swaps the list. While there is work outstanding it polls itself every
+  two seconds, and each answer carries — out of band — only the cards whose state
+  actually moved since the last poll. A card the person is working in is left
+  alone (see app.js); it gets a badge instead. When the queue goes idle the poll
+  stops: nothing more is going to change until the next click.
+
+  `oob`      render as an out-of-band swap, inside another fragment's response
+  `refresh`  which screen is asking: label | audit | review
+  `since`    what this page has already seen
+#}
+<div id="work-status" class="work-status{{ ' busy' if pending }}"{% if oob %} hx-swap-oob="true"{% endif %}
+     data-since="{{ '%.3f' % now }}"
+     {%- if pending %} hx-get="/partials/work?refresh={{ refresh }}{% if refresh_id %}&id={{ refresh_id }}{% endif %}&since={{ '%.3f' % since }}"
+     hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if pending %}
+  <span class="spinner"></span> re-checking the other voices… ({{ pending }} left)
+  {% elif polling %}
+  ✓ up to date
+  {% endif %}
+</div>
+{% if updates %}{% include "_updates.html" %}{% endif %}

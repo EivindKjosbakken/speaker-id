@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ meeting.display_title }} — meeting transcript{% endblock %}
+{% block content %}
+<p class="back-link"><a href="/meetings">← All meeting transcripts</a></p>
+
+<section class="card meeting-detail-head">
+  <h1>{{ meeting.display_title }}</h1>
+  <p class="meta">
+    {% if meeting.duration_s %}<span>{{ meeting.duration_s | hms }}</span>{% endif %}
+    {% if meeting.word_count %}<span>{{ meeting.word_count }} words</span>{% endif %}
+    <span>{{ meeting.turn_count }} turns</span>
+    {% if meeting.identity_complete %}<span class="identity-ready">All voices identified</span>
+    {% elif meeting.status == 'done' %}<span class="identity-warning">Unknown identity</span>{% endif %}
+  </p>
+  {% if meeting.participants %}
+  <div class="participant-list" aria-label="People in this meeting">
+    {% for name in meeting.participants %}<span class="chip">{{ name }}</span>{% endfor %}
+  </div>
+  {% endif %}
+  {% if meeting.status == 'done' %}
+  <p class="downloads">
+    <a href="/api/recordings/{{ meeting.id }}/transcript?format=md">Download .md</a>
+    <a href="/api/recordings/{{ meeting.id }}/transcript?format=json">Download .json</a>
+    <a href="/api/recordings/{{ meeting.id }}/transcript?format=srt">Download .srt</a>
+    <a href="/r/{{ meeting.id }}/review">Review speaker labels</a>
+  </p>
+  {% endif %}
+</section>
+
+{% if meeting.status != 'done' %}
+<section class="card">
+  <h2>Transcript unavailable</h2>
+  <p class="error">{{ meeting.error or meeting.stage or 'This recording did not produce a transcript.' }}</p>
+  {% if meeting.attempt_count > 1 %}<p class="hint">{{ meeting.attempt_count }} preserved processing attempts exist for this meeting.</p>{% endif %}
+</section>
+{% else %}
+<section class="card meeting-transcript">
+  <h2>Transcript</h2>
+  {% if meeting.unknown_voice_count %}
+  <p class="identity-warning">
+    Identity still unknown: {{ meeting.unknown_people | join(' · ') }}.
+    <a href="/r/{{ meeting.id }}/review">Review {{ 'this voice' if meeting.unknown_voice_count == 1 else 'these voices' }}</a>.
+  </p>
+  {% endif %}
+  {% if not segments %}<p class="empty">No transcribed turns.</p>{% endif %}
+  {% for seg in segments %}
+  <div class="turn">
+    <div class="who" style="border-color: {{ seg.speaker_id | colour }}">
+      <span class="time">{{ seg.start_s | hms }}</span>
+      <span class="name" style="color: {{ seg.speaker_id | colour }}">{{ seg.display_name }}</span>
+    </div>
+    <p class="text">{{ seg.text }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

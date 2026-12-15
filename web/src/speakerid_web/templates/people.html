@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}People — speaker-id{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Enrolled voices</h1>
+  <p class="meta">
+    <span>embeddings (local + soniox): <code>{{ db.db_dir }}/people.json</code></span>
+    <span>reference clips (gemini): <code>{{ db.gemini_db_dir }}</code></span>
+  </p>
+  <p class="hint">Voice embeddings are biometric data; both databases live outside the repo.</p>
+</section>
+
+{% include "_people_list.html" %}
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Meeting transcripts — speaker-id{% endblock %}
+{% block content %}
+<section class="card meeting-library-head">
+  <h1>Meeting transcripts</h1>
+  <p class="meta">
+    <span><strong>{{ meetings | length }}</strong> distinct recorded meetings</span>
+    <span><strong>{{ ready }}</strong> transcripts</span>
+    {% if unavailable %}<span><strong>{{ unavailable }}</strong> unavailable</span>{% endif %}
+    {% if unknown %}<span class="identity-warning"><strong>{{ unknown }}</strong> unknown people</span>
+    {% else %}<span class="identity-ready">Every spoken voice is identified</span>{% endif %}
+  </p>
+  <label class="meeting-search">
+    <span>Find a meeting or person</span>
+    <input id="meeting-search" type="search" placeholder="Search all meetings…" autocomplete="off">
+  </label>
+</section>
+
+<section class="card meeting-index" aria-label="All meetings">
+  <p id="meeting-empty" class="empty" hidden>No meetings match that search.</p>
+  <ol class="meeting-list">
+    {% for meeting in meetings %}
+    <li data-meeting data-search="{{ (meeting.display_title ~ ' ' ~ (meeting.participants | join(' '))) | lower }}">
+      <a href="/meetings/{{ meeting.id }}" class="meeting-link">
+        <span class="meeting-main">
+          <strong>{{ meeting.display_title }}</strong>
+          <small>
+            {% if meeting.participants %}{{ meeting.participants | join(' · ') }}
+            {% elif meeting.status == 'done' %}No named participants
+            {% else %}No transcript available{% endif %}
+          </small>
+        </span>
+        <span class="meeting-facts">
+          {% if meeting.status != 'done' %}
+          <span class="chip error-chip">unavailable</span>
+          {% elif meeting.unknown_voice_count %}
+          <span class="chip warn">{{ meeting.unknown_voice_count }} unknown</span>
+          {% else %}
+          <span class="chip ready-chip">named</span>
+          {% endif %}
+          {% if meeting.duration_s %}<span>{{ meeting.duration_s | hms }}</span>{% endif %}
+          <span>{{ meeting.turn_count }} turns</span>
+          <span aria-hidden="true">›</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<script>
+  (() => {
+    const input = document.querySelector('#meeting-search');
+    const rows = [...document.querySelectorAll('[data-meeting]')];
+    const empty = document.querySelector('#meeting-empty');
+    input?.addEventListener('input', () => {
+      const query = input.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        const matches = !query || row.dataset.search.includes(query);
+        row.hidden = !matches;
+        if (matches) shown += 1;
+      }
+      empty.hidden = shown !== 0;
+    });
+  })();
+</script>
+{% endblock %}

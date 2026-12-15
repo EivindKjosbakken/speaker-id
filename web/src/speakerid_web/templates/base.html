@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}speaker-id{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css?v=player-3">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js?v=player-2" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">speaker&#8209;id</a>
+    <nav>
+      <a href="/">Recordings</a>
+      <a href="/meetings">Meeting transcripts</a>
+      <a href="/label">Label every voice</a>
+      <a href="/audit">Audit predictions</a>
+      <a href="/people">People</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <span>local UI over the <code>local</code>, <code>soniox</code> and <code>gemini</code> CLIs — nothing is uploaded except by the engine you pick</span>
+  </footer>
+</body>
+</html>

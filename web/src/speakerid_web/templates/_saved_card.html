@@ -1,0 +1,15 @@
+{#
+  What a card becomes the instant it is saved. The name is already in the
+  database; enrolling the voice and re-scoring the others is under way on the
+  background thread, which is what the status strip is counting.
+#}
+<section class="card review-card saved" id="card-{{ recording_id }}-{{ speaker_id }}">
+  <p class="saved-line">
+    <strong>✓ {{ heading }}</strong>
+    <small>{{ speaker_id }}{% if detail %} · {{ detail }}{% endif %}</small>
+    <button type="button" class="link change-card"
+            hx-get="/partials/card/{{ recording_id }}/{{ speaker_id }}?back={{ back }}"
+            hx-target="closest .review-card" hx-swap="outerHTML">Change</button>
+  </p>
+</section>
+{% include "_work_status.html" %}

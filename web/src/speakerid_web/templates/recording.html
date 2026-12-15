@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ record.display_title }} — speaker-id{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ record.display_title }}</h1>
+  <p class="meta">
+    {% if record.title %}<span>file {{ record.filename }}</span>{% endif %}
+    <span class="badge engine-{{ record.engine }}">{{ record.engine }}</span>
+    <span>language {{ record.language }}</span>
+    {% if record.duration_s %}<span>{{ record.duration_s | hms }}</span>{% endif %}
+    {% if record.word_count %}<span>{{ record.word_count }} words</span>{% endif %}
+    {% if record.cost_usd %}<span>${{ '%.3f' % record.cost_usd }}</span>{% endif %}
+    <a href="/r/{{ record.id }}/review">review speakers</a>
+  </p>
+</section>
+
+<div id="panel" hx-get="/r/{{ record.id }}/panel" hx-trigger="load" hx-swap="outerHTML">
+  <section class="card"><p class="empty">loading…</p></section>
+</div>
+{% endblock %}

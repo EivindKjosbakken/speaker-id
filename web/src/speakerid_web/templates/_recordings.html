@@ -1,0 +1,31 @@
+{% if not recordings %}
+<p class="empty">Nothing processed yet.</p>
+{% else %}
+<table class="rows">
+  <thead>
+    <tr><th>Recording</th><th>Engine</th><th>Lang</th><th>Status</th><th>People</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for r in recordings %}
+    <tr>
+      <td>
+        <a href="/r/{{ r.id }}">{{ r.display_title }}</a>
+        {% if r.title %}<small>{{ r.filename }}</small>{% endif %}
+      </td>
+      <td><span class="badge engine-{{ r.engine }}">{{ r.engine }}</span></td>
+      <td>{{ r.language }}</td>
+      <td>
+        <span class="status status-{{ r.status }}">{{ r.status }}</span>
+        <small>{{ r.stage }}</small>
+      </td>
+      <td>
+        {% for name in r.named %}<span class="chip">{{ name }}</span>{% endfor %}
+        {% if r.unresolved %}<a class="chip warn" href="/r/{{ r.id }}/review">{{ r.unresolved }} to name</a>{% endif %}
+        {% if r.to_confirm %}<a class="chip" href="/r/{{ r.id }}/review">{{ r.to_confirm }} to confirm</a>{% endif %}
+      </td>
+      <td class="right"><a href="/r/{{ r.id }}">open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}

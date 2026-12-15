@@ -1,0 +1,29 @@
+{#
+  The people picker.
+
+  Every place the app asks "who is this?" uses this one control: a drop-down of
+  everybody either database already knows, plus "+ Add new speaker…" as the last
+  option, which reveals the text box next to it. Nothing here is required in the
+  HTML sense — a hidden required field cannot be focused, so the browser would
+  block the form without saying why. An empty pick is answered by the server
+  with its own message instead.
+#}
+{% macro people_picker(people, value='', label='Choose from the drop-down, or add a new speaker') %}
+<div class="picker">
+  <label class="picker-label">{{ label }}</label>
+  <select name="person" class="person-select">
+    <option value="">— choose a known person —</option>
+    {#- A person is a row from people.everyone(). Accept a bare name too: Jinja
+        reloads templates on its own but the server does not reload Python, so a
+        half-restarted process must still show names rather than "( samples)". -#}
+    {% for p in people %}
+    {%- set pname = (p.name if p.name is defined and p.name else p) | string -%}
+    {%- set count = p.voices if p.voices is defined and p.voices is number else None -%}
+    <option value="{{ pname }}"{% if value and pname|lower == value|lower %} selected{% endif %}>{{ pname }}{% if count is not none %} ({{ count }} sample{{ '' if count == 1 else 's' }}){% endif %}</option>
+    {% endfor %}
+    <option value="__new__">+ Add new speaker…</option>
+  </select>
+  <input class="new-name" name="name" type="text" placeholder="New speaker’s name"
+         autocomplete="off" hidden disabled>
+</div>
+{% endmacro %}

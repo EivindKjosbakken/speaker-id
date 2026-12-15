@@ -1,0 +1,5 @@
+# uploads, working audio, clips and the app database — recordings are confidential
+data/
+.env
+.venv/
+__pycache__/

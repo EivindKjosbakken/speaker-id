@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Label every voice — speaker-id{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Label every voice</h1>
+  <p class="meta">
+    <span>Every voice still awaiting your decision, from every recording, on this page.
+      Unknown voices need a name; proposed names need a quick confirmation.</span>
+  </p>
+  <p class="hint">Naming a voice enrols it in the local <em>and</em> gemini databases and then
+    re-scores every other unknown voice — so naming someone once here usually proposes them
+    in the other meetings too.</p>
+  <p class="hint" id="label-working">rechecking the remaining voices…</p>
+</section>
+
+{% with oob = false, polling = false, updates = none, refresh = 'label', refresh_id = none %}{% include "_work_status.html" %}{% endwith %}
+
+{% include "_label_list.html" %}
+{% endblock %}

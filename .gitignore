@@ -1,0 +1,30 @@
+# Swift
+.build/
+.swiftpm/
+*.xcodeproj/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+
+# Media and run artefacts — recordings are confidential and never belong in git
+*.wav
+*.mov
+*.mp3
+*.m4a
+*.mp4
+*.speakerid/
+*.soniox-speakerid/
+*.out/
+out/
+runs/
+samples-private/
+
+# Enrolled-voice databases hold biometric data; keep them out of the repo
+people.json
+
+# macOS
+.DS_Store

@@ -1,0 +1,12 @@
+demo/
+out/
+.venv/
+__pycache__/
+*.pyc
+
+# The repo root ignores *.mp3/*.wav because real recordings are confidential.
+# samples/ is the exception: every file in it is machine-generated speech from
+# macOS `say` (see scripts/make_samples.sh), contains nothing confidential, and
+# is the committed test corpus these docs quote numbers from.
+!samples/*.mp3
+!samples/ref/*.mp3
